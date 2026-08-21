@@ -44,7 +44,7 @@ def get_db_connection(readonly=False):
 
 @app.get("/api/schema")
 def get_schema():
-    conn = get_db_connection()
+    conn = get_db_connection(readonly=True)
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
@@ -91,7 +91,7 @@ def get_table_data(
     page: int = Query(1, ge=1), 
     page_size: int = Query(20, ge=1, le=100)
 ):
-    conn = get_db_connection()
+    conn = get_db_connection(readonly=True)
     try:
         with conn.cursor() as cur:
             # Whitelist table name

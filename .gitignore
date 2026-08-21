@@ -4,3 +4,8 @@ reference/
 prompt_tuan1_tuan2.md
 __pycache__/
 *.pyc
+venv/
+pgsql/
+postgres.zip
+test_week3.py
+logfile
