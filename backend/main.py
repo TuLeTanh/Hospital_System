@@ -2,6 +2,7 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import sqlparse
 from dotenv import load_dotenv
@@ -9,6 +10,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 # Database connection details
 DB_HOST = os.environ.get("DB_HOST", "localhost")
@@ -121,13 +131,22 @@ def get_table_data(
 class SQLExecutionRequest(BaseModel):
     sql: str
 
-@app.post("/api/execute-sql")
-def execute_sql(request: SQLExecutionRequest):
-    sql = request.sql.strip()
-    
-    # 1. Validate bằng sqlparse
+class ChatRequest(BaseModel):
+    question: str
+
+def has_dml(node):
+    if getattr(node, 'ttype', None) in (sqlparse.tokens.DML, sqlparse.tokens.DDL):
+        # We only allow SELECT and WITH
+        if node.value.upper() not in ('SELECT', 'WITH'):
+            return True
+    if hasattr(node, 'tokens'):
+        for child in node.tokens:
+            if has_dml(child):
+                return True
+    return False
+
+def validate_sql(sql: str) -> str:
     raw_statements = sqlparse.split(sql)
-    # Lọc bỏ phần tử rỗng hoặc chỉ chứa whitespace (để xử lý dấu ; ở cuối câu)
     statements = [s for s in raw_statements if s.strip()]
     
     if len(statements) != 1:
@@ -135,33 +154,98 @@ def execute_sql(request: SQLExecutionRequest):
     
     stmt = sqlparse.parse(statements[0])[0]
     
-    # TODO Tuần 4: xử lý CTE nếu LLM sinh WITH-SELECT
-    if stmt.get_type().upper() != 'SELECT':
-        raise HTTPException(status_code=400, detail="Only SELECT statements are allowed.")
+    # Check for valid start
+    first_token = stmt.token_first()
+    if not first_token or first_token.value.upper() not in ('SELECT', 'WITH'):
+        raise HTTPException(status_code=400, detail="Only SELECT or WITH statements are allowed.")
+        
+    # Check recursively for any DML/DDL that is not SELECT or WITH
+    if has_dml(stmt):
+         raise HTTPException(status_code=400, detail="DML/DDL statements (INSERT, UPDATE, DELETE, etc.) are not allowed, even inside CTEs.")
+         
+    return statements[0]
+
+@app.post("/api/execute-sql")
+def execute_sql(request: SQLExecutionRequest):
+    sql = request.sql.strip()
+    valid_sql = validate_sql(sql)
     
-    # 2. Execute bằng role hospital_api_readonly
     conn = get_db_connection(readonly=True)
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            # 3. Set statement_timeout ngắn (5 giây)
             cur.execute("SET statement_timeout = 5000;")
-            
-            cur.execute(statements[0])
+            cur.execute(valid_sql)
             rows = cur.fetchall()
-            
             columns = [desc[0] for desc in cur.description] if cur.description else []
-            
             return {
                 "columns": columns,
                 "rows": rows,
                 "row_count": len(rows),
-                "sql": statements[0]
+                "sql": valid_sql
             }
     except psycopg2.Error as e:
-        # Bắt lỗi Postgres và trả về nguyên văn
         conn.rollback()
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         conn.close()
+
+@app.post("/api/chat")
+def chat(request: ChatRequest):
+    try:
+        from .rag import retrieve_context, generate_sql
+    except ImportError:
+        import sys
+        sys.path.append(os.path.dirname(__file__))
+        from rag import retrieve_context, generate_sql
+        
+    try:
+        top_schemas, top_examples = retrieve_context(request.question)
+        raw_sql = generate_sql(request.question, top_schemas, top_examples)
+        
+        try:
+            valid_sql = validate_sql(raw_sql)
+        except HTTPException as he:
+            return {
+                "question": request.question,
+                "retrieved_tables": [s["table_name"] for s in top_schemas],
+                "generated_sql": raw_sql,
+                "error": f"Validation Error: {he.detail}"
+            }
+            
+        conn = get_db_connection(readonly=True)
+        try:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SET statement_timeout = 5000;")
+                cur.execute(valid_sql)
+                rows = cur.fetchall()
+                columns = [desc[0] for desc in cur.description] if cur.description else []
+                return {
+                    "question": request.question,
+                    "retrieved_tables": [s["table_name"] for s in top_schemas],
+                    "generated_sql": valid_sql,
+                    "columns": columns,
+                    "rows": rows,
+                    "error": None
+                }
+        except psycopg2.Error as e:
+            conn.rollback()
+            return {
+                "question": request.question,
+                "retrieved_tables": [s["table_name"] for s in top_schemas],
+                "generated_sql": valid_sql,
+                "error": f"Database Error: {str(e)}"
+            }
+        finally:
+            conn.close()
+    except Exception as e:
+        if "cohere" in str(type(e)).lower():
+            return {
+                "question": request.question,
+                "error": f"Cohere API Error: {str(e)}"
+            }
+        return {
+            "question": request.question,
+            "error": f"Internal Server Error: {str(e)}"
+        }
