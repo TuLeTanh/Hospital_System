@@ -3,19 +3,34 @@ import json
 import numpy as np
 import cohere
 import re
+from pathlib import Path
+import logging
 
 co = cohere.ClientV2(os.environ.get("COHERE_API_KEY"))
 
 # Load caches
+BASE_DIR = Path(__file__).parent
+schema_path = BASE_DIR / "corpus_schema.json"
+examples_path = BASE_DIR / "corpus_examples.json"
+
+if not schema_path.exists() or not examples_path.exists():
+    error_msg = f"CRITICAL: Missing corpus files! Schema: {schema_path.exists()}, Examples: {examples_path.exists()}"
+    logging.error(error_msg)
+    raise FileNotFoundError(error_msg)
+
 try:
-    with open("corpus_schema.json", "r", encoding="utf-8") as f:
+    with open(schema_path, "r", encoding="utf-8") as f:
         CORPUS_SCHEMA = json.load(f)
-    with open("corpus_examples.json", "r", encoding="utf-8") as f:
+    with open(examples_path, "r", encoding="utf-8") as f:
         CORPUS_EXAMPLES = json.load(f)
+    
+    if not CORPUS_SCHEMA or not CORPUS_EXAMPLES:
+        raise ValueError("Corpus files are empty.")
+    
+    logging.info(f"Loaded {len(CORPUS_SCHEMA)} schema chunks and {len(CORPUS_EXAMPLES)} few-shot examples.")
 except Exception as e:
-    print(f"Failed to load corpus cache: {e}")
-    CORPUS_SCHEMA = []
-    CORPUS_EXAMPLES = []
+    logging.error(f"Failed to load corpus cache: {e}")
+    raise
 
 def cosine_similarity(v1, v2):
     return np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2))
@@ -48,9 +63,28 @@ def retrieve_context(query: str, top_k_schemas=8, top_k_examples=3):
 
     return top_schemas, top_examples
 
-def generate_sql(query: str, schemas: list, examples: list) -> str:
+def get_keyword_hints(query: str) -> str:
+    query_lower = query.lower()
+    hints = []
+    
+    if any(k in query_lower for k in ["tất cả", "toàn bộ", "mọi"]):
+        hints.append("- Câu hỏi này yêu cầu điều kiện ĐÚNG VỚI TẤT CẢ phần tử trong 1 tập, không phải chỉ tồn tại 1 phần tử thoả. Cân nhắc dùng NOT EXISTS (SELECT ... WHERE NOT IN (...)) hoặc so sánh COUNT hai lần thay vì JOIN/WHERE đơn giản.")
+    if any(k in query_lower for k in ["chưa từng", "không hề", "nhưng không"]):
+        hints.append("- Câu hỏi so sánh 2 tập và lấy phần chỉ có ở tập A mà không có ở tập B. Cân nhắc EXCEPT hoặc NOT IN/NOT EXISTS với subquery độc lập.")
+    if any(k in query_lower for k in ["nhiều hơn trung bình", "cao hơn mức chung"]):
+        hints.append("- Điều kiện so sánh với 1 giá trị tổng hợp phụ thuộc vào nhóm của chính dòng đang xét — cần correlated subquery, không phải subquery độc lập tính 1 lần.")
+    if any(k in query_lower for k in ["trong số đó", "trong nhóm vừa tìm được"]):
+        hints.append("- Câu hỏi có 2 lớp tổng hợp lồng nhau — tổng hợp lần 1 để lọc nhóm, tổng hợp lần 2 trên nhóm đã lọc. Cân nhắc CTE 2 tầng thay vì 1 query phẳng.")
+        
+    if hints:
+        return "\n### Keyword-based Hints:\n" + "\n".join(hints) + "\n"
+    return ""
+
+def generate_sql(query: str, schemas: list, examples: list, use_hints: bool = True) -> str:
     schema_context = "\n".join([s["text"] for s in schemas])
     example_context = "\n".join([f"Q: {e['question']}\nA: {e['sql']}" for e in examples])
+    
+    hint_context = get_keyword_hints(query) if use_hints else ""
     
     prompt = f"""You are a PostgreSQL expert assistant. Given the following database schema and some examples, your task is to generate a valid PostgreSQL query to answer the user's question.
     
@@ -59,7 +93,7 @@ def generate_sql(query: str, schemas: list, examples: list) -> str:
 
 ### Few-shot Examples:
 {example_context}
-
+{hint_context}
 ### User Question:
 {query}
 

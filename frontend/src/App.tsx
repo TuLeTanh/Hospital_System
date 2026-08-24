@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle } from 'lucide-react'
+import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle, LayoutList, Columns } from 'lucide-react'
 import Prism from 'prismjs'
 import 'prismjs/themes/prism-tomorrow.css'
 import 'prismjs/components/prism-sql'
@@ -19,6 +19,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<QueryResponse | null>(null)
   const [showSql, setShowSql] = useState(false)
+  const [viewMode, setViewMode] = useState<'default' | 'split'>('default')
 
   useEffect(() => {
     if (showSql && result?.generated_sql) {
@@ -115,40 +116,56 @@ function App() {
           <Database size={32} color="var(--primary)" />
           <h1>Hệ thống Tra cứu Dữ liệu Lâm sàng & Vận hành</h1>
         </div>
-        <div className="user-badge">
-          <User size={16} />
-          <span>Admin</span>
+        <div className="header-actions">
+          <div className="view-toggle">
+            <button 
+              className={`toggle-btn ${viewMode === 'default' ? 'active' : ''}`}
+              onClick={() => setViewMode('default')}
+              title="Chế độ Mặc định"
+            >
+              <LayoutList size={20} />
+            </button>
+            <button 
+              className={`toggle-btn ${viewMode === 'split' ? 'active' : ''}`}
+              onClick={() => setViewMode('split')}
+              title="Chế độ Chia đôi"
+            >
+              <Columns size={20} />
+            </button>
+          </div>
+          <div className="user-badge">
+            <User size={16} />
+            <span>Admin</span>
+          </div>
         </div>
       </header>
 
       <main>
-        <div className="search-section">
-          <div className="search-box">
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Nhập thông tin tra cứu lâm sàng hoặc vận hành (Ví dụ: 'Danh sách bệnh nhân đăng ký khám hôm nay', 'Top 3 khoa có doanh thu cao nhất')..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isLoading}
-            />
-            <button 
-              className="search-button"
-              onClick={handleSearch}
-              disabled={isLoading || !query.trim()}
-            >
-              <Search size={20} />
-              Tra cứu
-            </button>
-          </div>
-        </div>
+        <div className={`main-content ${viewMode}`}>
+          <div className="col-left">
+            <div className="search-section">
+              <div className="search-box">
+                <input
+                  type="text"
+                  className="search-input"
+                  placeholder="Nhập thông tin tra cứu lâm sàng hoặc vận hành (Ví dụ: 'Danh sách bệnh nhân đăng ký khám hôm nay', 'Top 3 khoa có doanh thu cao nhất')..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  disabled={isLoading}
+                />
+                <button 
+                  className="search-button"
+                  onClick={handleSearch}
+                  disabled={isLoading || !query.trim()}
+                >
+                  <Search size={20} />
+                  Tra cứu
+                </button>
+              </div>
+            </div>
 
-        {renderStatus()}
-
-        {result && !result.error && (
-          <>
-            {result.generated_sql && (
+            {result && !result.error && result.generated_sql && (
               <div className="sql-section">
                 <div 
                   className="sql-header"
@@ -171,8 +188,12 @@ function App() {
                 )}
               </div>
             )}
+          </div>
 
-            {result.rows && result.rows.length > 0 && result.columns && (
+          <div className="col-right">
+            {renderStatus()}
+
+            {result && !result.error && result.rows && result.rows.length > 0 && result.columns && (
               <div className="data-section">
                 <div className="data-header">
                   <div className="data-title">Kết quả tra cứu ({result.rows.length} bản ghi)</div>
@@ -201,8 +222,8 @@ function App() {
                 </div>
               </div>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </main>
     </div>
   )
