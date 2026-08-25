@@ -16,42 +16,45 @@ Lược đồ cơ sở dữ liệu của hệ thống quản lý bệnh viện:
 
 ```mermaid
 erDiagram
-    Patients ||--o{ Appointments : "has"
-    Patients ||--o{ Medical_Records : "has"
-    Patients ||--o{ Billing : "has"
-    Patients ||--o{ Pharmacy : "receives"
-    Patients ||--o{ Room_Assignments : "stays in"
-    Patients ||--o{ Prescription : "receives"
-    Patients ||--o{ Ambulance_Log : "uses"
+    %% Core: Khám chữa bệnh
+    Patients ||--o{ Appointments : ""
+    Patients ||--o{ Medical_Records : ""
+    Patients ||--o{ Prescription : ""
+    Patients ||--o{ Billing : ""
+    Appointments ||--o| Medical_Records : ""
+    Appointments ||--o| Billing : ""
 
-    Doctors ||--o{ Appointments : "attends"
-    Doctors ||--o{ Medical_Records : "writes"
-    Doctors ||--o{ Doctor_Department : "belongs to"
+    %% Core: Nhân sự Y tế (Bác sĩ, Khoa)
+    Doctors ||--o{ Appointments : ""
+    Doctors ||--o{ Medical_Records : ""
+    Doctors ||--o{ Prescription : ""
+    Doctors ||--o{ Doctor_Department : ""
+    Departments ||--o{ Doctor_Department : ""
     Doctors ||--o| Departments : "heads"
-    Doctors ||--o{ Prescription : "prescribes"
 
-    Departments ||--o{ Doctor_Department : "has"
-    Departments ||--o{ Staff : "employs"
+    %% Core: Thuốc & Dược
+    Medicine ||--o{ Pharmacy : ""
+    Patients ||--o{ Pharmacy : ""
+    Medicine ||--o{ Medical_Records_Medicine : ""
+    Medical_Records ||--o{ Medical_Records_Medicine : ""
 
+    %% Core: Cơ sở vật chất & Nội trú
+    Rooms }|--|| Room_Types : ""
+    Patients ||--o{ Room_Assignments : ""
+    Rooms ||--o{ Room_Assignments : ""
+    Rooms ||--o{ Cleaning_Service : ""
+
+    %% Core: Nhân sự chung
+    Departments ||--o{ Staff : ""
     Staff ||--o| Nurses : "is a"
     Staff ||--o| Workers : "is a"
-    Staff ||--o{ Room_Assignments : "assigned to"
-    Staff ||--o{ Cleaning_Service : "cleans"
+    Staff ||--o{ Room_Assignments : ""
+    Staff ||--o{ Cleaning_Service : ""
+
+    %% Phụ trợ: Cấp cứu
+    Ambulance ||--o{ Ambulance_Log : ""
+    Patients ||--o{ Ambulance_Log : ""
     Staff ||--o{ Ambulance : "drives"
-
-    Appointments ||--o| Medical_Records : "results in"
-    Appointments ||--o| Billing : "generates"
-
-    Rooms }|--|| Room_Types : "is of type"
-    Rooms ||--o{ Room_Assignments : "has"
-    Rooms ||--o{ Cleaning_Service : "receives"
-
-    Medicine ||--o{ Pharmacy : "is dispensed in"
-    Medicine ||--o{ Medical_Records_Medicine : "prescribed in"
-
-    Medical_Records ||--o{ Medical_Records_Medicine : "includes"
-    
-    Ambulance ||--o{ Ambulance_Log : "records"
 ```
 *(Ghi chú: GitHub hỗ trợ hiển thị trực tiếp sơ đồ Mermaid ở trên).*
 
