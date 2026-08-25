@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
+import { API_URL } from './config'
 import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle, LayoutList, Columns } from 'lucide-react'
 import Prism from 'prismjs'
 import 'prismjs/themes/prism-tomorrow.css'
@@ -35,7 +36,7 @@ function App() {
     setShowSql(false)
 
     try {
-      const response = await fetch('http://localhost:8000/api/chat', {
+      const response = await fetch(`${API_URL}/api/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
