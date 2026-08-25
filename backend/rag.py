@@ -71,10 +71,10 @@ def get_keyword_hints(query: str) -> str:
         hints.append("- Câu hỏi này yêu cầu điều kiện ĐÚNG VỚI TẤT CẢ phần tử trong 1 tập, không phải chỉ tồn tại 1 phần tử thoả. Cân nhắc dùng NOT EXISTS (SELECT ... WHERE NOT IN (...)) hoặc so sánh COUNT hai lần thay vì JOIN/WHERE đơn giản.")
     if any(k in query_lower for k in ["chưa từng", "không hề", "nhưng không"]):
         hints.append("- Câu hỏi so sánh 2 tập và lấy phần chỉ có ở tập A mà không có ở tập B. Cân nhắc EXCEPT hoặc NOT IN/NOT EXISTS với subquery độc lập.")
-    if any(k in query_lower for k in ["nhiều hơn trung bình", "cao hơn mức chung"]):
-        hints.append("- Điều kiện so sánh với 1 giá trị tổng hợp phụ thuộc vào nhóm của chính dòng đang xét — cần correlated subquery, không phải subquery độc lập tính 1 lần.")
-    if any(k in query_lower for k in ["trong số đó", "trong nhóm vừa tìm được"]):
-        hints.append("- Câu hỏi có 2 lớp tổng hợp lồng nhau — tổng hợp lần 1 để lọc nhóm, tổng hợp lần 2 trên nhóm đã lọc. Cân nhắc CTE 2 tầng thay vì 1 query phẳng.")
+    # if any(k in query_lower for k in ["nhiều hơn trung bình", "cao hơn mức chung"]):
+    #     hints.append("- Điều kiện so sánh với 1 giá trị tổng hợp phụ thuộc vào nhóm của chính dòng đang xét — cần correlated subquery, không phải subquery độc lập tính 1 lần.")
+    # if any(k in query_lower for k in ["trong số đó", "trong nhóm vừa tìm được"]):
+    #     hints.append("- Câu hỏi có 2 lớp tổng hợp lồng nhau — tổng hợp lần 1 để lọc nhóm, tổng hợp lần 2 trên nhóm đã lọc. Cân nhắc CTE 2 tầng thay vì 1 query phẳng.")
         
     if hints:
         return "\n### Keyword-based Hints:\n" + "\n".join(hints) + "\n"

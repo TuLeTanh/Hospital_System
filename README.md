@@ -1,60 +1,130 @@
-# Hospital Database Management System
+# Hệ thống Chatbot Y tế (NL2SQL) - Bệnh viện 🏥
 
-## Giới thiệu
-Đây là hệ thống quản lý cơ sở dữ liệu bệnh viện (Hospital DB) phục vụ cho đồ án môn học. Hệ thống mô phỏng việc lưu trữ và quản lý các quy trình quan trọng trong bệnh viện như quản lý bệnh nhân, bác sĩ, lịch khám, kê đơn thuốc, xếp phòng, điều động xe cứu thương và thanh toán viện phí.
+Hệ thống quản lý cơ sở dữ liệu bệnh viện tích hợp Chatbot AI hỗ trợ truy vấn dữ liệu bằng ngôn ngữ tự nhiên (NL2SQL). Người dùng (bác sĩ, quản trị viên) có thể đặt câu hỏi bằng tiếng Việt, hệ thống sẽ tự động chuyển đổi thành câu lệnh PostgreSQL và hiển thị kết quả trực quan.
 
-## Danh sách 21 Bảng và Quan hệ chính
-1. **Patients**: Quản lý thông tin bệnh nhân.
-2. **Doctors**: Quản lý thông tin bác sĩ và phí khám.
-3. **Departments**: Quản lý các khoa chuyên môn (có trưởng khoa).
-4. **Doctor_Department**: Quan hệ nhiều-nhiều giữa bác sĩ và khoa.
-5. **Appointments**: Quản lý lịch khám bệnh.
-6. **Medical_Records**: Hồ sơ bệnh án.
-7. **Billing**: Hóa đơn viện phí.
-8. **Staff**: Quản lý nhân viên chung của bệnh viện.
-9. **Nurses**: Nhân sự Y tá (Kế thừa từ Staff).
-10. **Workers**: Nhân sự Công nhân/Lao công (Kế thừa từ Staff).
-11. **Medicine**: Quản lý danh mục thuốc.
-12. **Pharmacy**: Quản lý số lượng thuốc kê cho bệnh nhân.
-13. **Blood_Bank**: Ngân hàng máu.
-14. **Room_Types**: Phân loại phòng.
-15. **Rooms**: Quản lý các phòng bệnh và sức chứa.
-16. **Room_Assignments**: Phân bổ bệnh nhân vào phòng.
-17. **Cleaning_Service**: Lịch dọn dẹp vệ sinh phòng.
-18. **Prescription**: Thông tin đơn thuốc.
-19. **Ambulance**: Quản lý xe cứu thương.
-20. **Ambulance_Log**: Nhật ký các chuyến xe cứu thương.
-21. **Medical_Records_Medicine**: Chi tiết thuốc được ghi nhận trong bệnh án (Nhiều-Nhiều).
+Đây là Đồ án môn học Cơ sở dữ liệu, tập trung vào việc thiết kế cấu trúc CSDL chuẩn hóa, ràng buộc toàn vẹn phức tạp, và áp dụng AI (RAG + LLM) để tăng cường trải nghiệm truy xuất dữ liệu.
 
-## Các Ràng buộc Toàn vẹn (RBTV) đã cài đặt
-Hệ thống quản lý tính toàn vẹn của dữ liệu một cách nghiêm ngặt thông qua các `CONSTRAINT` và `TRIGGER` (PL/pgSQL) trong file `schema.sql`:
+## 🚀 Công nghệ sử dụng
+- **Backend:** Python, FastAPI
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS (hoặc CSS thuần)
+- **Database:** PostgreSQL
+- **AI/LLM Provider:** Cohere (Command R+) kết hợp kỹ thuật RAG (Retrieval-Augmented Generation)
 
-*   **Miền giá trị (CHECK)**: Giới tính bệnh nhân, trạng thái hóa đơn (`Pending`/`Paid`), sức chứa phòng (`capacity > 0`), lượng tồn kho (`>= 0`).
-*   **Tham chiếu (Khóa ngoại)**: Liên kết `ON DELETE CASCADE` (xóa bệnh nhân sẽ xóa hồ sơ, hóa đơn) hoặc `ON DELETE SET NULL` (bác sĩ nghỉ việc thì lịch khám cũ vẫn còn nhưng `doctor_id = NULL`).
-*   **Liên thuộc tính, liên quan hệ**: Ngày hẹn khám (`appointment_date`) bắt buộc phải sau ngày sinh của bệnh nhân (`date_of_birth`). *(Trigger: `trg_check_appointment_date`)*
-*   **Liên bộ, liên quan hệ**: Số lượng người đang được xếp vào phòng không được vượt quá giới hạn sức chứa (`capacity`) của phòng đó. *(Trigger: `trg_check_room_capacity`)*
-*   **RBTV Chu trình**: Bác sĩ được bổ nhiệm làm Trưởng khoa (`head_doctor_id` trong `Departments`) thì bắt buộc phải thuộc danh sách biên chế của chính khoa đó. Khi bác sĩ rời khỏi khoa, chức vụ trưởng khoa tự động gỡ bỏ. *(Trigger: `trg_check_head_doctor` và `trg_check_doctor_leave_dept`)*
-*   **Thuộc tính tổng hợp**: Tổng tiền thanh toán trên hóa đơn (`Billing.total_amount`) tự động tính tổng từ: (Tiền phí khám của bác sĩ) + (Giá thuốc x Số lượng kê trong ngày). Nếu không có bác sĩ, phí khám mặc định là 0. *(Trigger: `trg_calculate_billing_total`)*
+## 📊 Sơ đồ Thực thể Liên kết (ERD)
 
-## Hướng dẫn Cài đặt & Chạy
-1. Đổi tên file `.env.example` thành `.env` và điền password thực tế của database PostgreSQL của bạn.
-2. Cài đặt các thư viện Python: 
+Lược đồ cơ sở dữ liệu của hệ thống quản lý bệnh viện:
+
+```mermaid
+erDiagram
+    Patients ||--o{ Appointments : "has"
+    Patients ||--o{ Medical_Records : "has"
+    Patients ||--o{ Billing : "has"
+    Patients ||--o{ Pharmacy : "receives"
+    Patients ||--o{ Room_Assignments : "stays in"
+    Patients ||--o{ Prescription : "receives"
+    Patients ||--o{ Ambulance_Log : "uses"
+
+    Doctors ||--o{ Appointments : "attends"
+    Doctors ||--o{ Medical_Records : "writes"
+    Doctors ||--o{ Doctor_Department : "belongs to"
+    Doctors ||--o| Departments : "heads"
+    Doctors ||--o{ Prescription : "prescribes"
+
+    Departments ||--o{ Doctor_Department : "has"
+    Departments ||--o{ Staff : "employs"
+
+    Staff ||--o| Nurses : "is a"
+    Staff ||--o| Workers : "is a"
+    Staff ||--o{ Room_Assignments : "assigned to"
+    Staff ||--o{ Cleaning_Service : "cleans"
+    Staff ||--o{ Ambulance : "drives"
+
+    Appointments ||--o| Medical_Records : "results in"
+    Appointments ||--o| Billing : "generates"
+
+    Rooms }|--|| Room_Types : "is of type"
+    Rooms ||--o{ Room_Assignments : "has"
+    Rooms ||--o{ Cleaning_Service : "receives"
+
+    Medicine ||--o{ Pharmacy : "is dispensed in"
+    Medicine ||--o{ Medical_Records_Medicine : "prescribed in"
+
+    Medical_Records ||--o{ Medical_Records_Medicine : "includes"
+    
+    Ambulance ||--o{ Ambulance_Log : "records"
+```
+*(Ghi chú: GitHub hỗ trợ hiển thị trực tiếp sơ đồ Mermaid ở trên).*
+
+## ✨ Tính năng nổi bật
+- **Hỏi đáp CSDL bằng Tiếng Việt (NL2SQL):** Chuyển câu hỏi tự nhiên thành câu truy vấn SQL chính xác cao bằng kỹ thuật RAG.
+- **Ràng buộc toàn vẹn chặt chẽ (RBTV):** Cài đặt đầy đủ các Trigger và Function trong PostgreSQL (liên thuộc tính, chu trình, thuộc tính tổng hợp).
+- **Quản lý toàn diện:** Bao quát từ quy trình khám chữa bệnh, kê đơn thuốc, xếp lịch làm việc, đến theo dõi giường bệnh và xe cứu thương.
+
+## 🛠 Hướng dẫn Cài đặt & Chạy Local
+
+### 1. Yêu cầu hệ thống
+- **Node.js** (v18 trở lên)
+- **Python** (v3.10 trở lên)
+- **PostgreSQL** (v16 trở lên)
+
+### 2. Thiết lập Database
+1. Cài đặt và khởi động PostgreSQL.
+2. Tạo database tên `hospital` (hoặc tên tùy ý):
+   ```sql
+   CREATE DATABASE hospital;
+   ```
+3. Khởi tạo cấu trúc bảng và ràng buộc: Mở terminal/psql và chạy file `database/schema.sql`.
+4. Import dữ liệu mẫu: Chạy file `database/seed_data.sql` (hoặc chạy script `database/generate_fake_data.py` để tự động sinh dữ liệu mới).
+5. Thiết lập quyền Read-Only (Khuyến nghị cho AI): Chạy file `database/setup_readonly_role.sql` để tạo User chỉ có quyền đọc.
+
+### 3. Thiết lập Backend (Python / FastAPI)
+1. Mở thư mục gốc của dự án.
+2. Tạo môi trường ảo và cài đặt thư viện:
    ```bash
+   python -m venv venv
+   source venv/bin/activate  # Trên Windows: venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. Tạo CSDL `hospital` trên hệ thống PostgreSQL của bạn.
-4. Chạy lệnh tự động hóa toàn bộ quá trình (Drop/Tạo schema, sinh dữ liệu giả, và kiểm thử):
+3. Tạo file `.env` tại thư mục gốc bằng cách copy nội dung từ `.env.example`:
    ```bash
-   python run_all.py
+   cp .env.example .env
    ```
-   *(Hoặc bạn có thể chạy riêng `psql -f schema.sql` và sau đó chạy `python generate_fake_data.py`).*
+4. Điền các thông tin trong `.env`:
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - `COHERE_API_KEY`: API Key lấy từ Cohere.
+5. Chạy server backend:
+   ```bash
+   uvicorn backend.main:app --reload
+   ```
 
-## Kết quả Kiểm thử
-Tất cả các RBTV phức tạp đã được kiểm thử để đảm bảo tính đúng đắn khi phát sinh lỗi.
-Mã kiểm thử chi tiết nằm trong thư mục `tests/`:
-- `tests/test_constraints.sql`: Chứa kịch bản SQL test insert khi `doctor_id = NULL` hoặc test các trigger đặc biệt khác.
-- Script sinh dữ liệu giả tự động chặn các ngày hẹn nằm trong tương lai, đảm bảo dữ liệu demo luôn logic.
+### 4. Thiết lập Frontend (React / Vite)
+1. Mở một terminal mới, chuyển hướng vào thư mục `frontend/`:
+   ```bash
+   cd frontend
+   ```
+2. Cài đặt gói thư viện NPM:
+   ```bash
+   npm install
+   ```
+3. Chạy môi trường phát triển:
+   ```bash
+   npm run dev
+   ```
 
-## Ghi chú
-- Phần API backend và giao diện Demo Web sẽ được thêm vào ở giai đoạn sau.
-- Link Render (hoặc nền tảng cloud tương tự) sẽ được cập nhật tại đây khi deploy.
+## 🌐 Demo
+[link demo] *(Sẽ cập nhật sau)*
+
+## 📂 Cấu trúc thư mục
+
+```text
+.
+├── backend/               # Mã nguồn Backend (FastAPI, RAG logic, Prompt xử lý LLM)
+├── database/              # Các script SQL (Schema, Seed data, Ràng buộc RBTV)
+├── docs/                  # Tài liệu phân tích thiết kế, báo cáo kiểm thử
+├── frontend/              # Mã nguồn Frontend (React, Vite, UI Components)
+├── reference/             # Các tài nguyên tham khảo thêm (DB Schema bản SQL Server cũ)
+├── .env.example           # File cấu hình mẫu chứa các biến môi trường
+├── build_corpus.py        # Script tạo Index/Vector cho hệ thống RAG
+├── README.md              # Tài liệu hướng dẫn này
+└── requirements.txt       # Danh sách thư viện Python
+```
