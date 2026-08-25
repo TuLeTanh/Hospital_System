@@ -1,0 +1,978 @@
+{
+  "ambulance": {
+    "columns": [
+      {
+        "name": "ambulance_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "ambulance_number",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "availability",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "driver_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "last_service_date",
+        "type": "date",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "ambulance_id"
+    ],
+    "fks": [
+      {
+        "column": "driver_id",
+        "ref_table": "staff",
+        "ref_column": "staff_id"
+      }
+    ]
+  },
+  "ambulance_log": {
+    "columns": [
+      {
+        "name": "log_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "ambulance_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "pickup_location",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "dropoff_location",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "pickup_time",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      },
+      {
+        "name": "dropoff_time",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      },
+      {
+        "name": "status",
+        "type": "character varying",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "log_id"
+    ],
+    "fks": [
+      {
+        "column": "ambulance_id",
+        "ref_table": "ambulance",
+        "ref_column": "ambulance_id"
+      },
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      }
+    ]
+  },
+  "appointments": {
+    "columns": [
+      {
+        "name": "appointment_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "doctor_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "appointment_date",
+        "type": "date",
+        "nullable": "NO"
+      },
+      {
+        "name": "appointment_time",
+        "type": "time without time zone",
+        "nullable": "NO"
+      },
+      {
+        "name": "purpose",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "status",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "appointment_id"
+    ],
+    "fks": [
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      },
+      {
+        "column": "doctor_id",
+        "ref_table": "doctors",
+        "ref_column": "doctor_id"
+      }
+    ]
+  },
+  "billing": {
+    "columns": [
+      {
+        "name": "bill_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "appointment_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "total_amount",
+        "type": "numeric",
+        "nullable": "NO"
+      },
+      {
+        "name": "payment_status",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "payment_date",
+        "type": "date",
+        "nullable": "YES"
+      },
+      {
+        "name": "insurance_provider",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "bill_id"
+    ],
+    "fks": [
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      },
+      {
+        "column": "appointment_id",
+        "ref_table": "appointments",
+        "ref_column": "appointment_id"
+      }
+    ]
+  },
+  "blood_bank": {
+    "columns": [
+      {
+        "name": "blood_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "blood_type",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "stock_quantity",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "last_updated",
+        "type": "date",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "blood_id"
+    ],
+    "fks": []
+  },
+  "cleaning_service": {
+    "columns": [
+      {
+        "name": "service_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "room_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "service_date",
+        "type": "date",
+        "nullable": "YES"
+      },
+      {
+        "name": "service_time",
+        "type": "time without time zone",
+        "nullable": "YES"
+      },
+      {
+        "name": "staff_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "notes",
+        "type": "character varying",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "service_id"
+    ],
+    "fks": [
+      {
+        "column": "room_id",
+        "ref_table": "rooms",
+        "ref_column": "room_id"
+      },
+      {
+        "column": "staff_id",
+        "ref_table": "staff",
+        "ref_column": "staff_id"
+      }
+    ]
+  },
+  "departments": {
+    "columns": [
+      {
+        "name": "department_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "department_name",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "location",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "head_doctor_id",
+        "type": "integer",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "department_id"
+    ],
+    "fks": [
+      {
+        "column": "head_doctor_id",
+        "ref_table": "doctors",
+        "ref_column": "doctor_id"
+      }
+    ]
+  },
+  "doctor_department": {
+    "columns": [
+      {
+        "name": "doctor_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "department_id",
+        "type": "integer",
+        "nullable": "NO"
+      }
+    ],
+    "pks": [
+      "doctor_id",
+      "department_id"
+    ],
+    "fks": [
+      {
+        "column": "doctor_id",
+        "ref_table": "doctors",
+        "ref_column": "doctor_id"
+      },
+      {
+        "column": "department_id",
+        "ref_table": "departments",
+        "ref_column": "department_id"
+      }
+    ]
+  },
+  "doctors": {
+    "columns": [
+      {
+        "name": "doctor_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "first_name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "last_name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "specialty",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "contact_number",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "email",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "available_schedule",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "consultation_fee",
+        "type": "numeric",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "doctor_id"
+    ],
+    "fks": []
+  },
+  "medical_records": {
+    "columns": [
+      {
+        "name": "record_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "doctor_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "appointment_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "diagnosis",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "treatment",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "prescription",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "record_id"
+    ],
+    "fks": [
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      },
+      {
+        "column": "doctor_id",
+        "ref_table": "doctors",
+        "ref_column": "doctor_id"
+      },
+      {
+        "column": "appointment_id",
+        "ref_table": "appointments",
+        "ref_column": "appointment_id"
+      }
+    ]
+  },
+  "medical_records_medicine": {
+    "columns": [
+      {
+        "name": "record_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "medicine_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "dosage",
+        "type": "character varying",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "record_id",
+      "medicine_id"
+    ],
+    "fks": [
+      {
+        "column": "record_id",
+        "ref_table": "medical_records",
+        "ref_column": "record_id"
+      },
+      {
+        "column": "medicine_id",
+        "ref_table": "medicine",
+        "ref_column": "medicine_id"
+      }
+    ]
+  },
+  "medicine": {
+    "columns": [
+      {
+        "name": "medicine_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "brand",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "type",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "dosage",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "stock_quantity",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "price",
+        "type": "numeric",
+        "nullable": "YES"
+      },
+      {
+        "name": "expiry_date",
+        "type": "date",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "medicine_id"
+    ],
+    "fks": []
+  },
+  "nurses": {
+    "columns": [
+      {
+        "name": "nurse_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "staff_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "specialization",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "shift_hours",
+        "type": "text",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "nurse_id"
+    ],
+    "fks": [
+      {
+        "column": "staff_id",
+        "ref_table": "staff",
+        "ref_column": "staff_id"
+      }
+    ]
+  },
+  "patients": {
+    "columns": [
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "first_name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "last_name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "date_of_birth",
+        "type": "date",
+        "nullable": "NO"
+      },
+      {
+        "name": "gender",
+        "type": "character",
+        "nullable": "YES"
+      },
+      {
+        "name": "contact_number",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "address",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "email",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "medical_history",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "patient_id"
+    ],
+    "fks": []
+  },
+  "pharmacy": {
+    "columns": [
+      {
+        "name": "pharmacy_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "medicine_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "quantity",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "prescription_date",
+        "type": "date",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "pharmacy_id"
+    ],
+    "fks": [
+      {
+        "column": "medicine_id",
+        "ref_table": "medicine",
+        "ref_column": "medicine_id"
+      },
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      }
+    ]
+  },
+  "prescription": {
+    "columns": [
+      {
+        "name": "prescription_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "doctor_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "prescription_date",
+        "type": "date",
+        "nullable": "YES"
+      },
+      {
+        "name": "medication_name",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "dosage",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "frequency",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "duration",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "notes",
+        "type": "character varying",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "prescription_id"
+    ],
+    "fks": [
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      },
+      {
+        "column": "doctor_id",
+        "ref_table": "doctors",
+        "ref_column": "doctor_id"
+      }
+    ]
+  },
+  "room_assignments": {
+    "columns": [
+      {
+        "name": "assignment_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "room_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "staff_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "patient_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "assignment_date",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      },
+      {
+        "name": "end_date",
+        "type": "timestamp without time zone",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "assignment_id"
+    ],
+    "fks": [
+      {
+        "column": "room_id",
+        "ref_table": "rooms",
+        "ref_column": "room_id"
+      },
+      {
+        "column": "staff_id",
+        "ref_table": "staff",
+        "ref_column": "staff_id"
+      },
+      {
+        "column": "patient_id",
+        "ref_table": "patients",
+        "ref_column": "patient_id"
+      }
+    ]
+  },
+  "room_types": {
+    "columns": [
+      {
+        "name": "room_type_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "room_type_name",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "description",
+        "type": "character varying",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "room_type_id"
+    ],
+    "fks": []
+  },
+  "rooms": {
+    "columns": [
+      {
+        "name": "room_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "room_number",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "room_type_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "capacity",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "status",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "last_serviced",
+        "type": "date",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "room_id"
+    ],
+    "fks": [
+      {
+        "column": "room_type_id",
+        "ref_table": "room_types",
+        "ref_column": "room_type_id"
+      }
+    ]
+  },
+  "staff": {
+    "columns": [
+      {
+        "name": "staff_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "first_name",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "last_name",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "role",
+        "type": "character varying",
+        "nullable": "NO"
+      },
+      {
+        "name": "department_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "contact_number",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "email",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "address",
+        "type": "text",
+        "nullable": "YES"
+      },
+      {
+        "name": "hire_date",
+        "type": "date",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "staff_id"
+    ],
+    "fks": [
+      {
+        "column": "department_id",
+        "ref_table": "departments",
+        "ref_column": "department_id"
+      }
+    ]
+  },
+  "workers": {
+    "columns": [
+      {
+        "name": "worker_id",
+        "type": "integer",
+        "nullable": "NO"
+      },
+      {
+        "name": "staff_id",
+        "type": "integer",
+        "nullable": "YES"
+      },
+      {
+        "name": "job_title",
+        "type": "character varying",
+        "nullable": "YES"
+      },
+      {
+        "name": "work_schedule",
+        "type": "text",
+        "nullable": "YES"
+      }
+    ],
+    "pks": [
+      "worker_id"
+    ],
+    "fks": [
+      {
+        "column": "staff_id",
+        "ref_table": "staff",
+        "ref_column": "staff_id"
+      }
+    ]
+  }
+}
