@@ -12,51 +12,17 @@ Hệ thống quản lý cơ sở dữ liệu bệnh viện tích hợp Chatbot A
 
 ## 📊 Sơ đồ Thực thể Liên kết (ERD)
 
-Lược đồ cơ sở dữ liệu của hệ thống quản lý bệnh viện:
+### 1. Nhóm Khám chữa bệnh
+![ERD Khám chữa bệnh](docs/erd-kham-chua-benh.png)
 
-```mermaid
-erDiagram
-    %% Core: Khám chữa bệnh
-    Patients ||--o{ Appointments : ""
-    Patients ||--o{ Medical_Records : ""
-    Patients ||--o{ Prescription : ""
-    Patients ||--o{ Billing : ""
-    Appointments ||--o| Medical_Records : ""
-    Appointments ||--o| Billing : ""
+### 2. Nhóm Nội trú & Nhân sự
+![ERD Nội trú & Nhân sự](docs/erd-noi-tru-nhan-su.png)
 
-    %% Core: Nhân sự Y tế (Bác sĩ, Khoa)
-    Doctors ||--o{ Appointments : ""
-    Doctors ||--o{ Medical_Records : ""
-    Doctors ||--o{ Prescription : ""
-    Doctors ||--o{ Doctor_Department : ""
-    Departments ||--o{ Doctor_Department : ""
-    Doctors ||--o| Departments : "heads"
+### 3. Nhóm Hỗ trợ & Thanh toán
+![ERD Hỗ trợ & Thanh toán](docs/erd-ho-tro-thanh-toan.png)
 
-    %% Core: Thuốc & Dược
-    Medicine ||--o{ Pharmacy : ""
-    Patients ||--o{ Pharmacy : ""
-    Medicine ||--o{ Medical_Records_Medicine : ""
-    Medical_Records ||--o{ Medical_Records_Medicine : ""
+> **Ghi chú về Thiết kế (Cardinality):** Sơ đồ trên phản ánh chính xác 100% cấu trúc của Database hiện tại (được xuất tự động từ `information_schema`). Có 3 mối quan hệ về mặt nghiệp vụ là 1-1 nhưng trên sơ đồ lại hiển thị Max Cardinality là `n` ở phía Parent: `Staff` → `Nurses`, `Staff` → `Workers`, và `Doctors` → `Departments` (trưởng khoa). Lý do là vì Schema hiện tại chưa được cài đặt ràng buộc `UNIQUE` trên các cột khóa ngoại tương ứng (`staff_id`, `head_doctor_id`). Do đó, CSDL vẫn đang cho phép 1-n, và ERD phản ánh đúng thực tế kỹ thuật này.
 
-    %% Core: Cơ sở vật chất & Nội trú
-    Rooms }|--|| Room_Types : ""
-    Patients ||--o{ Room_Assignments : ""
-    Rooms ||--o{ Room_Assignments : ""
-    Rooms ||--o{ Cleaning_Service : ""
-
-    %% Core: Nhân sự chung
-    Departments ||--o{ Staff : ""
-    Staff ||--o| Nurses : "is a"
-    Staff ||--o| Workers : "is a"
-    Staff ||--o{ Room_Assignments : ""
-    Staff ||--o{ Cleaning_Service : ""
-
-    %% Phụ trợ: Cấp cứu
-    Ambulance ||--o{ Ambulance_Log : ""
-    Patients ||--o{ Ambulance_Log : ""
-    Staff ||--o{ Ambulance : "drives"
-```
-*(Ghi chú: GitHub hỗ trợ hiển thị trực tiếp sơ đồ Mermaid ở trên).*
 
 ## ✨ Tính năng nổi bật
 - **Hỏi đáp CSDL bằng Tiếng Việt (NL2SQL):** Chuyển câu hỏi tự nhiên thành câu truy vấn SQL chính xác cao bằng kỹ thuật RAG.
