@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { API_URL } from './config'
 import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle, LayoutList, Columns } from 'lucide-react'
 import Prism from 'prismjs'
