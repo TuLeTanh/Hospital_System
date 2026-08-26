@@ -757,3 +757,6 @@ UPDATE "departments" SET "head_doctor_id" = 9 WHERE "department_id" = 7;
 UPDATE "departments" SET "head_doctor_id" = 1 WHERE "department_id" = 8;
 UPDATE "departments" SET "head_doctor_id" = 17 WHERE "department_id" = 9;
 UPDATE "departments" SET "head_doctor_id" = 8 WHERE "department_id" = 10;
+
+-- Trigger tu tinh lai total_amount sau khi moi bang phu thuoc da co data
+UPDATE "billing" SET total_amount = 0;

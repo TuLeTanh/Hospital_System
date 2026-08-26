@@ -103,6 +103,9 @@ IMPORTANT INSTRUCTIONS:
 - Do NOT wrap the query in markdown code blocks (e.g., no ```sql ... ```). Just output the raw text of the query.
 - Ensure the query uses standard PostgreSQL syntax.
 - Ensure all column names correspond to the provided schemas.
+- Pay close attention to Foreign Key relationships. Specifically:
+  * `Billing` does NOT have a `doctor_id`. Do NOT join `billing` directly with `doctors` using `patient_id`.
+  * The correct path to join `Billing` to `Departments` is: `Billing.appointment_id` -> `Appointments.appointment_id`, then `Appointments.doctor_id` -> `Doctor_Department.doctor_id`, then `Doctor_Department.department_id` -> `Departments.department_id`.
 """
     
     response = co.chat(
