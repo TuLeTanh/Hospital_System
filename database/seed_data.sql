@@ -208,16 +208,16 @@ INSERT INTO "cleaning_service" ("service_id", "room_id", "service_date", "servic
 INSERT INTO "cleaning_service" ("service_id", "room_id", "service_date", "service_time", "staff_id", "notes") OVERRIDING SYSTEM VALUE VALUES (20, 17, '2026-08-23', '06:36:21', 9, 'Charge billion others.');
 
 -- Data for departments
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (1, 'Department 0', 'Building 4, Floor 2', 16);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (2, 'Department 1', 'Building 1, Floor 8', 2);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (3, 'Department 2', 'Building 3, Floor 9', 9);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (4, 'Department 3', 'Building 4, Floor 10', 15);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (5, 'Department 4', 'Building 4, Floor 2', 15);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (6, 'Department 5', 'Building 5, Floor 5', 14);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (7, 'Department 6', 'Building 4, Floor 7', 9);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (8, 'Department 7', 'Building 3, Floor 8', 1);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (9, 'Department 8', 'Building 2, Floor 1', 17);
-INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (10, 'Department 9', 'Building 5, Floor 7', 8);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (1, 'Department 0', 'Building 4, Floor 2', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (2, 'Department 1', 'Building 1, Floor 8', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (3, 'Department 2', 'Building 3, Floor 9', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (4, 'Department 3', 'Building 4, Floor 10', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (5, 'Department 4', 'Building 4, Floor 2', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (6, 'Department 5', 'Building 5, Floor 5', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (7, 'Department 6', 'Building 4, Floor 7', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (8, 'Department 7', 'Building 3, Floor 8', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (9, 'Department 8', 'Building 2, Floor 1', NULL);
+INSERT INTO "departments" ("department_id", "department_name", "location", "head_doctor_id") OVERRIDING SYSTEM VALUE VALUES (10, 'Department 9', 'Building 5, Floor 7', NULL);
 
 -- Data for doctor_department
 INSERT INTO "doctor_department" ("doctor_id", "department_id") VALUES (20, 1);
@@ -745,3 +745,15 @@ INSERT INTO "workers" ("worker_id", "staff_id", "job_title", "work_schedule") OV
 INSERT INTO "workers" ("worker_id", "staff_id", "job_title", "work_schedule") OVERRIDING SYSTEM VALUE VALUES (3, 9, 'Maintenance', 'Morning Shift');
 
 SET session_replication_role = DEFAULT;
+
+-- UPDATE departments to fix circular dependency
+UPDATE "departments" SET "head_doctor_id" = 16 WHERE "department_id" = 1;
+UPDATE "departments" SET "head_doctor_id" = 2 WHERE "department_id" = 2;
+UPDATE "departments" SET "head_doctor_id" = 9 WHERE "department_id" = 3;
+UPDATE "departments" SET "head_doctor_id" = 15 WHERE "department_id" = 4;
+UPDATE "departments" SET "head_doctor_id" = 15 WHERE "department_id" = 5;
+UPDATE "departments" SET "head_doctor_id" = 14 WHERE "department_id" = 6;
+UPDATE "departments" SET "head_doctor_id" = 9 WHERE "department_id" = 7;
+UPDATE "departments" SET "head_doctor_id" = 1 WHERE "department_id" = 8;
+UPDATE "departments" SET "head_doctor_id" = 17 WHERE "department_id" = 9;
+UPDATE "departments" SET "head_doctor_id" = 8 WHERE "department_id" = 10;
