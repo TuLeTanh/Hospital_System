@@ -104,7 +104,10 @@ FEW_SHOT_EXAMPLES = [
     # CTE Queries (WITH ... SELECT)
     {"question": "Lấy ra 3 khoa có số lượng bác sĩ đông nhất", "sql": "WITH DeptCounts AS (SELECT department_id, COUNT(doctor_id) AS doc_count FROM Doctor_Department GROUP BY department_id) SELECT Departments.department_name, DeptCounts.doc_count FROM Departments JOIN DeptCounts ON Departments.department_id = DeptCounts.department_id ORDER BY DeptCounts.doc_count DESC LIMIT 3;"},
     {"question": "Top 3 khoa có doanh thu cao nhất theo từng tháng", "sql": "WITH MonthlyRevenue AS (SELECT Appointments.department_id, EXTRACT(MONTH FROM Billing.billing_date) AS month, SUM(Billing.total_amount) AS revenue FROM Billing JOIN Appointments ON Billing.appointment_id = Appointments.appointment_id WHERE Billing.status = 'Paid' GROUP BY Appointments.department_id, EXTRACT(MONTH FROM Billing.billing_date)) SELECT Departments.department_name, MonthlyRevenue.month, MonthlyRevenue.revenue FROM MonthlyRevenue JOIN Departments ON MonthlyRevenue.department_id = Departments.department_id ORDER BY MonthlyRevenue.revenue DESC LIMIT 3;"},
-    {"question": "Tìm những bệnh nhân có nhiều hơn 2 cuộc hẹn", "sql": "WITH ApptCounts AS (SELECT patient_id, COUNT(*) AS count FROM Appointments GROUP BY patient_id) SELECT Patients.first_name, Patients.last_name, ApptCounts.count FROM Patients JOIN ApptCounts ON Patients.patient_id = ApptCounts.patient_id WHERE ApptCounts.count > 2;"}
+    {"question": "Tìm những bệnh nhân có nhiều hơn 2 cuộc hẹn", "sql": "WITH ApptCounts AS (SELECT patient_id, COUNT(*) AS count FROM Appointments GROUP BY patient_id) SELECT Patients.first_name, Patients.last_name, ApptCounts.count FROM Patients JOIN ApptCounts ON Patients.patient_id = ApptCounts.patient_id WHERE ApptCounts.count > 2;"},
+    
+    # Revenue/Billing to Departments mapping
+    {"question": "top 3 danh sách khoa theo doanh thu", "sql": "SELECT d.department_name, SUM(b.total_amount) AS total_revenue FROM Billing b JOIN Appointments a ON b.appointment_id = a.appointment_id JOIN Doctor_Department dd ON a.doctor_id = dd.doctor_id JOIN Departments d ON dd.department_id = d.department_id GROUP BY d.department_name ORDER BY total_revenue DESC LIMIT 3;"}
 ]
 
 def build():

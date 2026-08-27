@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { API_URL } from './config'
-import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle, LayoutList, Columns } from 'lucide-react'
+import { Search, ChevronDown, ChevronUp, Database, Activity, User, Info, AlertTriangle, LayoutList, Columns, BookOpen, TableProperties, X } from 'lucide-react'
 import Prism from 'prismjs'
 import 'prismjs/themes/prism-tomorrow.css'
 import 'prismjs/components/prism-sql'
@@ -15,12 +15,70 @@ interface QueryResponse {
   error?: string | null
 }
 
+
+const SAMPLE_QUESTIONS = [
+  { label: "Phép chia quan hệ", question: "Bác sĩ nào khám tất cả các khoa trong bệnh viện?" },
+  { label: "LEFT JOIN + NULL", question: "Bệnh nhân nào chưa từng được kê đơn thuốc?" },
+  { label: "Multi-join", question: "Liệt kê tên bệnh nhân, tên bác sĩ khám, và tên khoa cho mỗi lịch hẹn" },
+  { label: "Self-join", question: "Hai bác sĩ nào cùng thuộc một khoa?" },
+  { label: "HAVING", question: "Khoa nào có nhiều hơn 3 bác sĩ?" },
+  { label: "Correlated subquery", question: "Bệnh nhân nào có hóa đơn cao hơn mức trung bình?" },
+  { label: "Set difference", question: "Bác sĩ nào chưa từng làm trưởng khoa?" },
+  { label: "Nested MAX/MIN", question: "Phòng nào có giá thuê cao nhất trong từng loại phòng?" },
+  { label: "UNION", question: "Liệt kê tất cả người có trong hệ thống là bác sĩ hoặc y tá" },
+  { label: "CASE WHEN", question: "Phân loại bệnh nhân theo độ tuổi: trẻ em, người lớn, người cao tuổi" },
+  { label: "Doanh thu theo khoa", question: "Top 3 khoa có doanh thu cao nhất" },
+];
+
+const TABLE_NAMES = [
+  'ambulance', 'ambulance_log', 'appointments', 'billing', 'blood_bank', 
+  'cleaning_service', 'departments', 'doctor_department', 'doctors', 
+  'medical_records', 'medical_records_medicine', 'medicine', 'nurses', 
+  'patients', 'pharmacy', 'prescription', 'room_assignments', 'room_types', 
+  'rooms', 'staff', 'workers'
+];
+
 function App() {
   const [query, setQuery] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<QueryResponse | null>(null)
   const [showSql, setShowSql] = useState(false)
   const [viewMode, setViewMode] = useState<'default' | 'split'>('default')
+
+  const [showQuestionsDropdown, setShowQuestionsDropdown] = useState(false)
+  const [showTablesModal, setShowTablesModal] = useState(false)
+  const [selectedTable, setSelectedTable] = useState<string | null>(null)
+  const [tableData, setTableData] = useState<QueryResponse | null>(null)
+  const [isTableLoading, setIsTableLoading] = useState(false)
+
+  const handleTableClick = async (tableName: string) => {
+    setSelectedTable(tableName)
+    setIsTableLoading(true)
+    setTableData(null)
+    
+    try {
+      const response = await fetch(`${API_URL}/api/tables/${tableName}?page=1&page_size=100`)
+      const data = await response.json()
+      let columns: string[] = []
+      if (data.rows && data.rows.length > 0) {
+        columns = Object.keys(data.rows[0])
+      }
+      setTableData({
+        question: `Dữ liệu bảng ${tableName}`,
+        columns: columns,
+        rows: data.rows
+      })
+    } catch (error) {
+      console.error("Fetch error:", error)
+      setTableData({
+        question: `Dữ liệu bảng ${tableName}`,
+        error: "Không thể lấy dữ liệu bảng."
+      })
+    } finally {
+      setIsTableLoading(false)
+    }
+  }
+
 
   useEffect(() => {
     if (showSql && result?.generated_sql) {
@@ -118,6 +176,41 @@ function App() {
           <h1>Hệ thống Tra cứu Dữ liệu Lâm sàng & Vận hành</h1>
         </div>
         <div className="header-actions">
+          <div className="view-toggle" style={{ position: 'relative' }}>
+            <button 
+              className={`toggle-btn ${showQuestionsDropdown ? 'active' : ''}`}
+              onClick={() => setShowQuestionsDropdown(!showQuestionsDropdown)}
+              title="Câu hỏi mẫu"
+            >
+              <BookOpen size={20} />
+            </button>
+            {showQuestionsDropdown && (
+              <div className="questions-dropdown">
+                {SAMPLE_QUESTIONS.map((item, idx) => (
+                  <div 
+                    key={idx} 
+                    className="question-item"
+                    onClick={() => {
+                      setQuery(item.question)
+                      setShowQuestionsDropdown(false)
+                    }}
+                  >
+                    <div className="question-label">{item.label}</div>
+                    <div className="question-text">{item.question}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <button 
+              className="toggle-btn"
+              onClick={() => setShowTablesModal(true)}
+              title="Danh sách bảng"
+            >
+              <TableProperties size={20} />
+            </button>
+          </div>
+
           <div className="view-toggle">
             <button 
               className={`toggle-btn ${viewMode === 'default' ? 'active' : ''}`}
@@ -226,6 +319,79 @@ function App() {
           </div>
         </div>
       </main>
+      {showTablesModal && (
+        <div className="modal-overlay" onClick={() => setShowTablesModal(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Danh sách bảng CSDL</h2>
+              <button className="close-btn" onClick={() => setShowTablesModal(false)}>
+                <X size={24} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="table-list">
+                {TABLE_NAMES.map(name => (
+                  <button 
+                    key={name} 
+                    className={`table-name-btn ${selectedTable === name ? 'active' : ''}`}
+                    onClick={() => handleTableClick(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              
+              <div className="table-preview">
+                {isTableLoading ? (
+                  <div className="status-card loading" style={{ padding: '20px' }}>
+                    <Activity className="spinner" size={32} />
+                    <p>Đang tải dữ liệu...</p>
+                  </div>
+                ) : tableData ? (
+                  tableData.error ? (
+                    <div className="status-card error" style={{ padding: '20px' }}>
+                      <p>{tableData.error}</p>
+                    </div>
+                  ) : tableData.rows && tableData.rows.length > 0 && tableData.columns ? (
+                    <div className="data-section" style={{ margin: 0, boxShadow: 'none' }}>
+                      <div className="table-container" style={{ maxHeight: '400px' }}>
+                        <table>
+                          <thead>
+                            <tr>
+                              {tableData.columns.map((col, idx) => (
+                                <th key={idx}>{col}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {tableData.rows.map((row, rowIdx) => (
+                              <tr key={rowIdx}>
+                                {tableData.columns!.map((col, colIdx) => (
+                                  <td key={colIdx}>
+                                    {row[col] !== null ? String(row[col]) : <span style={{color: '#9ca3af', fontStyle: 'italic'}}>NULL</span>}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="status-card empty" style={{ padding: '20px' }}>
+                      <p>Bảng không có dữ liệu.</p>
+                    </div>
+                  )
+                ) : (
+                  <div className="status-card empty" style={{ padding: '20px' }}>
+                    <p>Chọn một bảng bên trái để xem dữ liệu (tối đa 100 dòng).</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
