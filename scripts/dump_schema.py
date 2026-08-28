@@ -61,8 +61,8 @@ try:
         for r in cur.fetchall():
             schema_info[t]['fks'].append({'column': r[0], 'ref_table': r[1], 'ref_column': r[2]})
             
-    with open('schema_dump.json', 'w') as f:
+    with open('docs/schema_dump.json', 'w') as f:
         json.dump(schema_info, f, indent=2)
-    print('Schema dumped to schema_dump.json')
+    print('Schema dumped to docs/schema_dump.json')
 except Exception as e:
     print('Error:', e)

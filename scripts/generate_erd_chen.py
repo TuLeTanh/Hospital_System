@@ -4,7 +4,8 @@ import zlib
 import base64
 import os
 
-with open('schema_dump.json', 'r', encoding='utf-8') as f:
+# 1. Read schema_dump.json
+with open('docs/schema_dump.json', 'r', encoding='utf-8') as f:
     schema = json.load(f)
 
 # Read the FK relationships and cardinality

@@ -25,7 +25,8 @@ cur.execute("""
 """)
 fks = cur.fetchall()
 
-with open('fk_table.md', 'w', encoding='utf-8') as f:
+with open('docs/fk_table.md', 'w', encoding='utf-8') as f:
+    f.write("# Foreign Key Relationships\n\n")
     f.write('| Bảng con (Child) | Cột FK | Bảng cha (Parent) | Nullable? (0 hay 1) | Unique/PK? (1 hay n) | Bản số (Parent) | Bản số (Child) |\n')
     f.write('|---|---|---|---|---|---|---|\n')
 

@@ -28,7 +28,7 @@ def run():
 
     print("\n--- 1. Re-running schema.sql ---")
     # Read schema.sql
-    with open('schema.sql', 'r', encoding='utf-8') as f:
+    with open('database/schema.sql', 'r', encoding='utf-8') as f:
         schema_sql = f.read()
 
     # Drop schema public and recreate for a clean DB
@@ -43,6 +43,8 @@ def run():
         return
 
     print("\n--- 2. Running generate_fake_data.py ---")
+    import sys
+    sys.path.append('database')
     import generate_fake_data
     generate_fake_data.main()
 
@@ -73,7 +75,7 @@ def run():
         print(f"Error during capacity test: {e}")
 
     print("\n--- 4. Running test_queries.sql ---")
-    with open('test_queries.sql', 'r', encoding='utf-8') as f:
+    with open('database/test_queries.sql', 'r', encoding='utf-8') as f:
         test_sql = f.read()
     
     # Split queries by semicolon to execute individually
