@@ -26,6 +26,7 @@ Hệ thống quản lý cơ sở dữ liệu bệnh viện tích hợp Chatbot A
 
 ## ✨ Tính năng nổi bật
 - **Hỏi đáp CSDL bằng Tiếng Việt (NL2SQL):** Chuyển câu hỏi tự nhiên thành câu truy vấn SQL chính xác cao bằng kỹ thuật RAG.
+- **Câu hỏi mẫu & Danh sách bảng:** Cung cấp sẵn các truy vấn mẫu để dễ dàng demo; đi kèm tính năng xem trực tiếp dữ liệu gốc của từng bảng (như `billing`, `appointments`...) để đối chiếu kết quả.
 - **Ràng buộc toàn vẹn chặt chẽ (RBTV):** Cài đặt đầy đủ các Trigger và Function trong PostgreSQL (liên thuộc tính, chu trình, thuộc tính tổng hợp).
 - **Quản lý toàn diện:** Bao quát từ quy trình khám chữa bệnh, kê đơn thuốc, xếp lịch làm việc, đến theo dõi giường bệnh và xe cứu thương.
 
@@ -81,8 +82,9 @@ Hệ thống quản lý cơ sở dữ liệu bệnh viện tích hợp Chatbot A
    ```
 
 ## 🌐 Demo
-[link demo] *(Sẽ cập nhật sau)*
-
+- **Repository:** [https://github.com/TuLeTanh/Hospital_System](https://github.com/TuLeTanh/Hospital_System)
+- **Frontend (Demo chính):** [https://hospital-system-1-d7q0.onrender.com](https://hospital-system-1-d7q0.onrender.com)
+- **Backend API:** [https://hospital-system-qbky.onrender.com](https://hospital-system-qbky.onrender.com)
 ## 📂 Cấu trúc thư mục
 
 ```text
